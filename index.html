@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacognosy Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #f0fdf4;
+            --bg-secondary: #ffffff;
+            --fg: #14532d;
+            --muted: #4d7c5a;
+            --accent: #16a34a;
+            --accent-dark: #15803d;
+            --accent-light: #22c55e;
+            --card: #ffffff;
+            --border: rgba(22, 163, 74, 0.2);
+            --shadow: rgba(22, 163, 74, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .font-display { font-family: 'Playfair Display', serif; }
+
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 5% 5%, rgba(22, 163, 74, 0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 95% 95%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(22, 163, 74, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(22, 163, 74, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            background: rgba(240, 253, 244, 0.92);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-container { display: flex; align-items: center; gap: 14px; }
+
+        .logo-icon {
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 4px 24px rgba(22, 163, 74, 0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent);
+            animation: logoShine 4s infinite linear;
+        }
+
+        @keyframes logoShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .search-box { position: relative; max-width: 520px; width: 100%; }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 50px 16px 56px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            color: var(--fg);
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12), 0 8px 32px var(--shadow);
+        }
+
+        .search-input::placeholder { color: var(--muted); }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            transition: color 0.3s ease;
+        }
+
+        .search-box:focus-within .search-icon { color: var(--accent); }
+
+        /* Search Dropdown */
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0; right: 0;
+            background: white;
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            max-height: 380px;
+            overflow-y: auto;
+            box-shadow: 0 12px 40px rgba(22, 163, 74, 0.18);
+            display: none;
+            z-index: 200;
+        }
+
+        .search-dropdown.active { display: block; }
+
+        .search-result-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(22, 163, 74, 0.08);
+        }
+
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-item:hover { background: rgba(22, 163, 74, 0.08); }
+        .search-result-item.selected { background: rgba(22, 163, 74, 0.12); }
+
+        .search-result-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .search-result-info h4 { font-weight: 600; font-size: 14px; color: var(--fg); margin-bottom: 2px; }
+        .search-result-info p { font-size: 12px; color: var(--muted); }
+
+        .search-no-results { padding: 28px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--border);
+            border: none;
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            transition: all 0.2s ease;
+        }
+
+        .clear-search-btn:hover { background: var(--accent); color: white; }
+        .clear-search-btn.visible { display: flex; }
+
+        .category-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .tab-btn {
+            padding: 11px 24px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 6px 24px rgba(22, 163, 74, 0.35);
+        }
+
+        .drugs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 28px;
+        }
+
+        @media (max-width: 768px) { 
+            .drugs-grid { grid-template-columns: 1fr; } 
+            .search-box { max-width: 100%; }
+        }
+
+        .drug-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(30px);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .drug-card.visible { opacity: 1; transform: translateY(0); }
+
+        .drug-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 28px 64px rgba(22, 163, 74, 0.15), 0 0 48px rgba(22, 163, 74, 0.08);
+        }
+
+        .drug-card-header { padding: 26px 26px 0; display: flex; align-items: flex-start; gap: 18px; }
+
+        .drug-icon-wrapper {
+            width: 68px; height: 68px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 32px;
+        }
+
+        .drug-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--fg);
+            line-height: 1.2;
+        }
+
+        .drug-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 500;
+        }
+
+        .drug-category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            background: rgba(22, 163, 74, 0.1);
+            border: 1px solid rgba(22, 163, 74, 0.25);
+            border-radius: 24px;
+            font-size: 11px;
+            color: var(--accent-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .drug-card-body { padding: 22px 26px; }
+
+        .info-section { margin-bottom: 18px; }
+        .info-section:last-child { margin-bottom: 0; }
+
+        .info-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--fg);
+            padding-left: 24px;
+            opacity: 0.9;
+        }
+
+        .drug-card-footer {
+            padding: 18px 26px;
+            background: linear-gradient(to right, rgba(22, 163, 74, 0.04), transparent);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .view-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 26px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .view-btn:hover { transform: scale(1.03); box-shadow: 0 8px 28px rgba(22, 163, 74, 0.35); }
+        .view-btn svg { transition: transform 0.3s ease; }
+        .view-btn:hover svg { transform: translateX(4px); }
+
+        .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; margin-bottom: 36px; }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(22, 163, 74, 0.12);
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            transform: scale(0.9) translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+
+        .modal-header {
+            padding: 30px 30px 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            background-color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-btn {
+            width: 44px; height: 44px;
+            border-radius: 14px;
+            background: rgba(22, 163, 74, 0.08);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #ef4444; }
+
+        .modal-body { padding: 24px 30px 36px; }
+        .detail-grid { display: grid; gap: 18px; }
+
+        .detail-item {
+            background: linear-gradient(to right, rgba(22, 163, 74, 0.04), transparent);
+            border-radius: 16px;
+            padding: 20px 22px;
+            border-right: 4px solid var(--accent);
+        }
+
+        .detail-title {
+            font-weight: 800;
+            color: var(--accent-dark);
+            margin-bottom: 12px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-text { color: var(--fg); line-height: 1.85; font-size: 14.5px; }
+
+        .detail-text ul { list-style: none; padding-right: 0; margin-top: 10px; }
+
+        .detail-text li {
+            position: relative;
+            padding-left: 22px;
+            margin-bottom: 10px;
+        }
+
+        .detail-text li::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 9px;
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .empty-state { text-align: center; padding: 70px 20px; color: var(--muted); }
+        .empty-state svg { width: 90px; height: 90px; margin-bottom: 24px; opacity: 0.35; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in { animation: fadeInUp 0.6s ease forwards; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f0fdf4; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .product-count { font-size: 14px; color: var(--muted); font-weight: 500; }
+        .product-count strong { color: var(--accent); font-weight: 700; }
+
+        .highlight-match {
+            background: rgba(22, 163, 74, 0.25);
+            color: var(--accent-dark);
+            font-weight: 600;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .search-active-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--accent);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="grid-bg"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div class="logo-container">
+                    <div class="logo-icon">⚕</div>
+                    <div>
+                        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight">Pharmacognosy Project</h1>
+                        <p class="text-xs text-[var(--muted)]">Natural Medicine Encyclopedia</p>
+                    </div>
+                </div>
+
+                <div class="search-box" id="searchBox">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search for a product by name..." autocomplete="off">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <button class="clear-search-btn" id="clearSearchBtn" title="Clear search">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="search-dropdown" id="searchDropdown"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Stats -->
+        <section class="stats-bar animate-in" style="animation-delay: 0.1s;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalDrugs">0</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="categoriesCount">0</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="naturalSources">0</div>
+                <div class="stat-label">Natural Sources</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeCompounds">0</div>
+                <div class="stat-label">Info Sections</div>
+            </div>
+        </section>
+
+        <!-- Categories Filter -->
+        <section class="mb-8 animate-in" style="animation-delay: 0.2s;">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                    </svg>
+                    <span class="text-sm font-semibold text-[var(--muted)]">Filter by Category:</span>
+                    <span class="search-active-indicator" id="searchIndicator" style="display: none;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        Search Active
+                    </span>
+                </div>
+                <span class="product-count" id="resultCount"><strong>10</strong> products found</span>
+            </div>
+            <div class="category-tabs" id="categoryTabs"></div>
+        </section>
+
+        <!-- Drugs Grid -->
+        <section class="drugs-grid" id="drugsGrid"></section>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+            <h3 class="text-xl font-bold mb-2">No Results Found</h3>
+            <p>Try different keywords or clear your search</p>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="flex items-center gap-4">
+                    <div class="drug-icon-wrapper" id="modalIcon"></div>
+                    <div>
+                        <h2 class="font-display text-2xl font-bold" id="modalTitle"></h2>
+                        <p class="text-[var(--muted)] text-sm font-medium" id="modalSubtitle"></p>
+                    </div>
+                </div>
+                <button class="close-btn" onclick="closeModal()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid" id="modalDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // YOUR 10 PRODUCTS DATABASE
+        // ============================================
+        const drugsData = [
+            // Product 1: Decongestyl
+            {
+                id: 1,
+                name: "Decongestyl",
+                subtitle: "Prostate Treatment Suppository",
+                category: "Urology",
+                icon: "💊",
+                color: "#16a34a",
+                source: "Synthetic formulation with natural extracts (Potassium Iodide, Ectamol, Hamamelis)",
+                details: [
+                    { 
+                        title: "Introduction", 
+                        content: "Decongestyl is a medication used primarily to treat prostate problems, particularly congestion and inflammation, by reducing swelling and improving urine flow." 
+                    },
+                    { 
+                        title: "Uses & Indications", 
+                        content: "<strong>Decongestyl suppositories are primarily used for:</strong><ul><li><strong>Prostate Issues:</strong> They help alleviate symptoms associated with prostate congestion and prostatitis, such as difficulty urinating, pain, and burning sensations during urination.</li><li><strong>Reducing Inflammation:</strong> The active ingredients in Decongestyl work to dilate blood vessels and reduce inflammation, which aids in the healing process and relieves discomfort.</li></ul>" 
+                    },
+                    { 
+                        title: "Active Ingredients", 
+                        content: "<strong>Decongestyl contains several key components:</strong><ul><li><strong>Potassium Iodide:</strong> Known for its antibacterial properties, it helps combat infections and inflammation.</li><li><strong>Ectamol:</strong> This ingredient is effective in reducing pain and irritation associated with prostate issues.</li><li><strong>Hamamelis Extract:</strong> This natural extract acts as an astringent and helps reduce swelling in the prostate.</li></ul>" 
+                    },
+                    { 
+                        title: "Dosage and Administration", 
+                        content: "<ul><li><strong>Administration:</strong> Decongestyl is administered rectally, typically as a suppository. The usual dosage is one suppository once or twice daily, depending on the doctor's instructions.</li><li><strong>Duration of Treatment:</strong> The length of treatment varies based on the patient's condition, and it is important to follow the doctor's recommendations regarding dosage and duration.</li></ul>" 
+                    },
+                    { 
+                        title: "Side Effects and Precautions", 
+                        content: "<ul><li><strong>Side Effects:</strong> While generally well-tolerated, some patients may experience skin rashes or discomfort due to iodine sensitivity. It is crucial to inform the doctor of any allergies or unusual side effects.</li><li><strong>Contraindications:</strong> Decongestyl should not be used by individuals who are allergic to any of its components.</li></ul>" 
+                    }
+                ]
+            },
+
+            // Product 2: Digest Eze
+            {
+                id: 2,
+                name: "Digest Eze",
+                subtitle: "Digestive Enzyme Supplement",
+                category: "Digestive Health",
+                icon: "🌿",
+                color: "#15803d",
+                source: "Natural enzymes (Bromelain, Papain) and herbal ingredients (Chamomile, Fennel, Peppermint)",
+                details: [
+                    { 
+                        title: "Introduction", 
+                        content: "Digest-Eze is a dietary supplement designed to support digestion, relieve bloating, gas, and discomfort, and enhance nutrient absorption through a combination of natural enzymes and soothing herbal ingredients." 
+                    },
+                    { 
+                        title: "Composition and Mechanism", 
+                        content: "<strong>Digest-Eze combines enzymes and natural herbs to improve digestive efficiency. Key components include:</strong><ul><li><strong>Bromelain (50 mg):</strong> A protein-digesting enzyme from pineapple that helps break down proteins and reduces inflammation in the digestive tract, alleviating bloating and gas.</li><li><strong>Papain (50 mg):</strong> Extracted from papaya, it aids protein digestion and is gentle on the stomach, suitable for sensitive individuals.</li><li><strong>Chamomile (150 mg):</strong> Known for its anti-inflammatory and soothing properties, it helps relieve stomach cramps, acid reflux, and general digestive discomfort.</li><li><strong>Fennel, Peppermint, Ginger, and Anise:</strong> These herbs support gastrointestinal motility, reduce gas, relieve nausea, and provide antioxidant benefits.</li><li><strong>Mineral salts (Calcium Carbonate, Magnesium Hydroxide):</strong> Act as antacids to neutralize excess stomach acid and protect the gastric lining.</li></ul>" 
+                    },
+                    { 
+                        title: "Therapeutic Uses", 
+                        content: "<strong>Digest-Eze is primarily used to:</strong><ul><li>Relieve indigestion, bloating, and gas after meals.</li><li>Support efficient breakdown of proteins, fats, and carbohydrates, enhancing nutrient absorption.</li><li>Provide temporary relief from heartburn and mild acid reflux.</li><li>Promote overall digestive comfort as part of a balanced diet.</li></ul>" 
+                    },
+                    { 
+                        title: "Dosage and Administration", 
+                        content: "<ul><li>Typically taken 1–2 capsules daily after meals.</li><li>Should be used with caution in patients with hypertension, heart, or kidney conditions.</li><li>Avoid use during pregnancy and in combination with anticoagulants or thrombolytic medications.</li></ul>" 
+                    },
+                    { 
+                        title: "Precautions and Side Effects", 
+                        content: "<ul><li>Digest-Eze is generally well-tolerated, but users should consult a healthcare professional if symptoms persist or worsen.</li><li>Store in a cool, dry place away from children, below 30°C.</li><li>Individuals with allergies to pineapple, papaya, or other herbal components should exercise caution.</li></ul>" 
+                    },
+                    { 
+                        title: "Summary", 
+                        content: "Digest-Eze is a multi-component digestive aid that combines enzymes and herbal extracts to improve digestion, reduce discomfort, and support nutrient absorption. It is available as an over-the-counter supplement and can be integrated into a digestive health routine, provided precautions and dosage guidelines are followed." 
+                    }
+                ]
+            },
+
+            // Product 3: Cascara Sagrada
+            {
+                id: 3,
+                name: "Cascara Sagrada",
+                subtitle: "NOW Foods - 450mg Laxative",
+                category: "Digestive Health",
+                icon: "🍃",
+                color: "#22c55e",
+                source: "Dried bark of Rhamnus purshiana",
+                details: [
+                    { 
+                        title: "Active Ingredient", 
+                        content: "<strong>Cascara sagrada bark extract</strong><br>(from the dried bark of Rhamnus purshiana)" 
+                    },
+                    { 
+                        title: "Indications (Uses)", 
+                        content: "<ul><li>Short-term relief of constipation</li><li>Stimulates bowel movement by increasing intestinal motility</li><li>Acts as a stimulant laxative</li></ul>" 
+                    },
+                    { 
+                        title: "Who Can Use It?", 
+                        content: "<ul><li>Adults with occasional constipation</li><li>Patients needing short-term bowel relief</li></ul>" 
+                    },
+                    { 
+                        title: "Contraindications", 
+                        content: "<strong>Who should NOT use it?</strong><ul><li>Children under 12 years</li><li>Pregnant or breastfeeding women (unless prescribed)</li><li>Patients with:<br>&nbsp;&nbsp;- Intestinal obstruction<br>&nbsp;&nbsp;- Inflammatory bowel diseases (e.g., Crohn's disease, ulcerative colitis)<br>&nbsp;&nbsp;- Severe abdominal pain of unknown cause<br>&nbsp;&nbsp;- Dehydration</li></ul>" 
+                    },
+                    { 
+                        title: "Precautions", 
+                        content: "<ul><li>Use for short duration only (not more than 1 week)</li><li>Long-term use may cause:<br>&nbsp;&nbsp;- Electrolyte imbalance (especially potassium loss)<br>&nbsp;&nbsp;- Dependency on laxatives</li><li>May cause:<br>&nbsp;&nbsp;- Abdominal cramps<br>&nbsp;&nbsp;- Diarrhea</li><li>Use cautiously in elderly patients</li><li>Avoid combining with:<br>&nbsp;&nbsp;- Diuretics<br>&nbsp;&nbsp;- Corticosteroids (↑ risk of hypokalemia)</li></ul>" 
+                    }
+                ]
+            },
+
+            // Product 4: Pravotin
+            {
+                id: 4,
+                name: "Pravotin",
+                subtitle: "Lactoferrin Immune Support - 100mg",
+                category: "Immune Support",
+                icon: "🛡️",
+                color: "#0ea5e9",
+                source: "Lactoferrin protein from milk and body fluids",
+                details: [
+                    { 
+                        title: "Introduction", 
+                        content: "Pravotin is a dietary supplement that contains Lactoferrin 100 mg in granule sachets. Lactoferrin is a natural iron-binding protein found in milk and body fluids. It is commonly used to support immunity, improve iron absorption, and help protect against infections and inflammation." 
+                    },
+                    { 
+                        title: "Active Ingredient", 
+                        content: "<strong>Lactoferrin</strong> - A natural iron-binding glycoprotein" 
+                    },
+                    { 
+                        title: "Mechanism of Action", 
+                        content: "<strong>Lactoferrin works by:</strong><ul><li>Binding iron and regulating its absorption</li><li>Supporting the immune system</li><li>Preventing the growth of some bacteria and viruses</li><li>Reducing inflammation</li><li>Acting as an antioxidant</li></ul>" 
+                    },
+                    { 
+                        title: "Uses of Pravotin", 
+                        content: "<strong>Pravotin is commonly used for:</strong><ol><li><strong>Iron deficiency and anemia support</strong><br>Helps improve iron absorption / May increase hemoglobin levels</li><li><strong>Immune system support</strong><br>Enhances body defense against infections</li><li><strong>During pregnancy</strong><br>Sometimes used to support iron levels in pregnant women</li><li><strong>Gastrointestinal health</strong><br>May help reduce intestinal inflammation / Supports healthy gut bacteria</li><li><strong>Support in recurrent infections</strong><br>Especially respiratory or gastrointestinal infections</li><li><strong>Skin and acne support</strong><br>Lactoferrin may help reduce acne-related inflammation</li></ol>" 
+                    },
+                    { 
+                        title: "Contraindications", 
+                        content: "<strong>Do not use Pravotin in the following cases:</strong><ul><li>Allergy to lactoferrin or milk proteins</li><li>Severe hypersensitivity to any component of the product</li><li>Patients advised by a doctor to avoid dairy-derived proteins</li></ul>" 
+                    },
+                    { 
+                        title: "Precautions", 
+                        content: "<strong>Before using Pravotin, consider these precautions:</strong><ol><li><strong>Pregnancy and breastfeeding</strong><br>Usually considered safe, but medical advice is recommended</li><li><strong>Children</strong><br>Use only according to doctor or pharmacist instructions</li><li><strong>Chronic diseases</strong><br>Patients with liver, kidney, or immune disorders should consult a physician</li><li><strong>Drug interactions</strong><br>Inform the doctor about iron supplements or other medications</li><li><strong>Storage</strong><br>Keep in a cool, dry place away from sunlight / Keep out of reach of children</li></ol>" 
+                    },
+                    { 
+                        title: "Possible Side Effects", 
+                        content: "<strong>Side effects are usually mild and uncommon, but may include:</strong><ul><li>Nausea</li><li>Stomach discomfort</li><li>Constipation or diarrhea</li><li>Allergic reactions such as rash or itching</li></ul>" 
+                    },
+                    { 
+                        title: "Dosage Form", 
+                        content: "<strong>Granules in sachets</strong><br>Each sachet contains: <strong>Lactoferrin 100 mg</strong>" 
+                    },
+                    { 
+                        title: "Conclusion", 
+                        content: "Pravotin is a lactoferrin-containing dietary supplement mainly used to support immunity and improve iron absorption. It is generally safe when used correctly, but precautions should be taken in people with milk protein allergies or chronic medical conditions." 
+                    }
+                ]
+            },
+
+            // Product 5: Betolvex
+            {
+                id: 5,
+                name: "Betolvex",
+                subtitle: "Vitamin B12 Injection Ampoules",
+                category: "Vitamins & Supplements",
+                icon: "💉",
+                color: "#f59e0b",
+                source: "Cyanocobalamin (Vitamin B12) synthetic form",
+                details: [
+                    { 
+                        title: "Active Constituent", 
+                        content: "<strong>Cyanocobalamin (Vitamin B12)</strong> at a concentration of <strong>1 mg / ml</strong> in an oily suspension." 
+                    },
+                    { 
+                        title: "Indications (Uses)", 
+                        content: "<ul><li>Treatment and prevention of Vitamin B12 deficiency</li><li>Management of pernicious anemia and macrocytic anemia</li><li>Support for neurological health and nerve damage (peripheral neuropathy)</li></ul>" 
+                    },
+                    { 
+                        title: "Contraindications", 
+                        content: "<ul><li>Hypersensitivity to Cyanocobalamin or cobalt</li><li>Early Leber's disease (hereditary optic nerve atrophy)</li></ul>" 
+                    },
+                    { 
+                        title: "Precautions", 
+                        content: "<ul><li><strong>Administration:</strong> It is an oily suspension strictly for intramuscular (IM) injection; it must NOT be given intravenously.</li><li><strong>Preparation:</strong> The ampoule must be shaken well before use to ensure the suspension is uniform.</li><li><strong>Monitoring:</strong> Serum potassium levels should be monitored during the initial phase of treatment for severe anemia.</li></ul>" 
+                    },
+                    { 
+                        title: "Conclusion", 
+                        content: "Betolvex is a long-acting Vitamin B12 supplement used primarily to correct deficiencies and support nerve function through intramuscular injection." 
+                    }
+                ]
+            },
+
+            // Product 6: Purgaton
+            {
+                id: 6,
+                name: "Purgaton",
+                subtitle: "Senna-Based Stimulant Laxative Tablets",
+                category: "Digestive Health",
+                icon: "🫧",
+                color: "#84cc16",
+                source: "Senna leaves and pods/fruits (Calcium Sennosides)",
+                details: [
+                    { 
+                        title: "Bark Constituent", 
+                        content: "It does not usually contain bark.<br><strong>Sennosides are typically obtained from:</strong><ul><li>Senna leaves</li><li>Senna pods/fruits</li></ul>" 
+                    },
+                    { 
+                        title: "Uses", 
+                        content: "<strong>Purgaton is mainly used as a stimulant laxative.</strong><br><br>Common uses include:<ul><li>Relieving constipation (short-term use)</li><li>Softening and helping pass stool</li><li>Bowel emptying before some medical exams or procedures</li><li>Sometimes used when constipation happens from:<br>&nbsp;&nbsp;- Low-fiber diets<br>&nbsp;&nbsp;- Temporary inactivity<br>&nbsp;&nbsp;- Certain medications</li></ul><br>It works by stimulating movement in the intestines and increasing water in the bowel." 
+                    },
+                    { 
+                        title: "Active Constituents", 
+                        content: "The active constituent in Purgaton is:<br><br><strong>Senna derivatives called calcium sennosides — 20 mg per tablet</strong>" 
+                    }
+                ]
+            },
+
+            // Product 7: Senna Lax
+            {
+                id: 7,
+                name: "Senna Lax",
+                subtitle: "Stimulant Laxative (Sennosides)",
+                category: "Digestive Health",
+                icon: "💊",
+                color: "#65a30d",
+                source: "Senna plant (Sennosides)",
+                details: [
+                    { 
+                        title: "What is Sennalax?", 
+                        content: "Sennalax is a stimulant laxative that contains Senna (Sennosides). It is commonly used to relieve constipation and is available over the counter." 
+                    },
+                    { 
+                        title: "Mechanism of Action", 
+                        content: "Senna works by stimulating bowel movements and increasing water secretion in the intestines, making stool softer and easier to pass. It usually works within <strong>6–12 hours</strong>." 
+                    },
+                    { 
+                        title: "Uses", 
+                        content: "<ul><li>Treatment of temporary constipation</li><li>Bowel preparation before medical procedures (e.g., colonoscopy)</li></ul>" 
+                    },
+                    { 
+                        title: "Dosage Forms", 
+                        content: "<ul><li>Tablets</li><li>Capsules</li><li>Syrup</li><li>Chewable tablets</li></ul>" 
+                    },
+                    { 
+                        title: "Side Effects", 
+                        content: "<strong>Common:</strong><ul><li>Abdominal cramps</li><li>Diarrhea</li><li>Nausea</li><li>Urine color change</li></ul><br><strong>Serious (rare):</strong><ul><li>Electrolyte imbalance (low potassium)</li><li>Dehydration</li><li>Irregular heartbeat</li></ul>" 
+                    },
+                    { 
+                        title: "Contraindications", 
+                        content: "<ul><li>Intestinal obstruction</li><li>Severe abdominal pain of unknown cause</li><li>Inflammatory bowel disease</li><li>Severe dehydration</li></ul>" 
+                    },
+                    { 
+                        title: "Warnings", 
+                        content: "<ul><li>Do not use for more than 1 week without medical advice</li><li>Long-term use may cause dependency and bowel dysfunction</li></ul>" 
+                    },
+                    { 
+                        title: "Pregnancy and Children", 
+                        content: "<ul><li>Use only under medical supervision</li><li>Not recommended for children under 2 years</li></ul>" 
+                    },
+                    { 
+                        title: "Important Advice", 
+                        content: "<ul><li>Drink plenty of water</li><li>Use only when necessary</li><li>Prefer dietary fiber for long-term management</li></ul>" 
+                    },
+                    { 
+                        title: "Summary", 
+                        content: "Sennalax is an effective and fast-acting laxative, but it should not be used for long periods to avoid complications." 
+                    }
+                ]
+            },
+
+            // Product 8: Gezor Natural
+            {
+                id: 8,
+                name: "Gezor Natural",
+                subtitle: "Saussurea Costus Herbal Remedy",
+                category: "Medicinal Plants",
+                icon: "🌱",
+                color: "#16a34a",
+                source: "Saussurea costus roots (Costus root / Qust Al Hindi)",
+                details: [
+                    { 
+                        title: "Introduction", 
+                        content: "Saussurea costus Indien is a medicinal plant widely used in traditional medicine, especially in Asia and the Middle East. The roots of the plant are known as Costus root or Qust Al Hindi. It has been used for centuries because of its anti-inflammatory, antimicrobial, and digestive properties." 
+                    },
+                    { 
+                        title: "Scientific Name & Classification", 
+                        content: "<ul><li><strong>Scientific name:</strong> Saussurea costus</li><li><strong>Family:</strong> Asteraceae</li></ul>" 
+                    },
+                    { 
+                        title: "Description", 
+                        content: "The plant is a perennial herb with thick aromatic roots. The dried roots are commonly used in herbal medicine and contain several active chemical compounds responsible for their therapeutic effects." 
+                    },
+                    { 
+                        title: "Chemical Constituents", 
+                        content: "<strong>The roots contain many bioactive compounds such as:</strong><ul><li>Sesquiterpene lactones</li><li>Costunolide</li><li>Dehydrocostus lactone</li><li>Alkaloids</li><li>Flavonoids</li><li>Essential oils</li></ul><br>These compounds contribute to the medicinal value of the plant." 
+                    },
+                    { 
+                        title: "Pharmacological Activities", 
+                        content: "<strong>Anti-inflammatory Activity:</strong><br>Costus root helps reduce inflammation and may be useful in inflammatory disorders.<br><br><strong>Antimicrobial Activity:</strong><br>It shows activity against some bacteria and fungi due to the presence of essential oils and lactones.<br><br><strong>Antioxidant Activity:</strong><br>The plant contains antioxidant compounds that help protect cells from oxidative stress.<br><br><strong>Digestive Effects:</strong><br>Traditionally, Costus root has been used to improve digestion and relieve stomach discomfort." 
+                    },
+                    { 
+                        title: "Traditional Uses", 
+                        content: "<strong>The plant has been traditionally used for:</strong><ul><li>Treatment of cough and cold</li><li>Digestive problems</li><li>Skin diseases</li><li>Respiratory disorders</li><li>Boosting general health</li></ul>" 
+                    },
+                    { 
+                        title: "Side Effects and Precautions", 
+                        content: "<strong>Excessive use may cause:</strong><ul><li>Allergic reactions</li><li>Stomach irritation</li><li>Nausea in some individuals</li></ul><br>Pregnant women and patients with chronic diseases should consult a healthcare professional before use." 
+                    },
+                    { 
+                        title: "Conclusion", 
+                        content: "Saussurea costus is an important medicinal plant with many therapeutic properties. Due to its biological activities and traditional uses, it remains a valuable herb in herbal medicine and pharmaceutical research." 
+                    }
+                ]
+            },
+
+            // Product 9: RX Massage Gel
+            {
+                id: 9,
+                name: "RX Massage Gel",
+                subtitle: "Topical Pain Relief Gel",
+                category: "Topical Products",
+                icon: "💚",
+                color: "#22c55e",
+                source: "Natural oils and analgesic compounds (Menthol, Camphor, Eucalyptus oil)",
+                details: [
+                    { 
+                        title: "Introduction", 
+                        content: "RX Massage Gel is a topical (external use) gel used for relieving muscle and joint pain, stiffness, and inflammation. It is commonly used after physical activity, injuries, or chronic musculoskeletal conditions." 
+                    },
+                    { 
+                        title: "Indications (What it is used for)", 
+                        content: "<strong>RX Massage Gel is mainly used for:</strong><ul><li>Muscle pain and muscle tension</li><li>Joint pain (arthritis and stiffness)</li><li>Back pain and neck pain</li><li>Sports injuries (sprains, strains, bruises)</li><li>Muscle spasms</li><li>Inflammation in muscles and joints</li></ul>" 
+                    },
+                    { 
+                        title: "How it Works", 
+                        content: "<strong>It works through a combination of effects:</strong><ul><li>Cooling effect (from menthol) → reduces pain sensation</li><li>Warming effect (from camphor & oils) → improves blood circulation</li><li>Anti-inflammatory action → reduces swelling and stiffness</li><li>Muscle relaxation → helps ease tight muscles</li></ul>" 
+                    },
+                    { 
+                        title: "Ingredients", 
+                        content: "<strong>Different RX gel versions may contain natural and active compounds such as:</strong><ul><li>Menthol</li><li>Camphor</li><li>Eucalyptus oil</li><li>Clove oil</li><li>Ginkgo biloba</li><li>Willow bark extract</li><li>MSM (Methyl Sulfonyl Methane)</li><li>Glucosamine & Chondroitin (in some versions)</li><li>Herbal extracts like rosemary, boswellia, black pepper oil</li></ul>" 
+                    },
+                    { 
+                        title: "How to Use", 
+                        content: "<ul><li>Apply a small amount on the affected area</li><li>Massage gently until fully absorbed</li><li>Usually used 2–3 times daily (or as directed)</li><li>Wash hands after use</li><li>For external use only</li></ul>" 
+                    },
+                    { 
+                        title: "Side Effects (Possible)", 
+                        content: "<ul><li>Skin irritation or redness</li><li>Mild burning or tingling sensation</li><li>Allergic reaction (rare)</li></ul>" 
+                    },
+                    { 
+                        title: "Warnings", 
+                        content: "<ul><li>Do not use on open wounds or broken skin</li><li>Avoid contact with eyes and mouth</li><li>Not for internal use</li><li>Stop use if severe irritation occurs</li><li>Consult a doctor if pregnant or using other medications</li></ul>" 
+                    }
+                ]
+            },
+
+            // Product 10: Dabur Red
+            {
+                id: 10,
+                name: "Dabur Red",
+                subtitle: "Herbal Ayurvedic Toothpaste",
+                category: "Oral Care",
+                icon: "🦷",
+                color: "#dc2626",
+                source: "Ayurvedic herbal formulation (Clove oil, Mint, Ginger, Black pepper, Camphor)",
+                details: [
+                    { 
+                        title: "Introduction", 
+                        content: "Dabur Red is a herbal Ayurvedic toothpaste used to maintain oral and dental hygiene." 
+                    },
+                    { 
+                        title: "Active Ingredients", 
+                        content: "<ul><li>Clove oil</li><li>Mint</li><li>Ginger</li><li>Black pepper</li><li>Camphor</li></ul>" 
+                    },
+                    { 
+                        title: "Uses", 
+                        content: "<ul><li>Cleans teeth</li><li>Prevents bad breath</li><li>Protects gums</li><li>Helps reduce cavities and plaque</li></ul>" 
+                    },
+                    { 
+                        title: "Contraindications", 
+                        content: "<ul><li>Allergy to any ingredient</li><li>Severe mouth or gum irritation</li></ul>" 
+                    },
+                    { 
+                        title: "Precautions", 
+                        content: "<ul><li>Do not swallow</li><li>Use twice daily</li><li>Stop use if irritation occurs</li></ul>" 
+                    },
+                    { 
+                        title: "Conclusion", 
+                        content: "Dabur Red is an herbal toothpaste that helps keep teeth and gums healthy when used correctly." 
+                    }
+                ]
+            }
+        ];
+
+        // ============================================
+        // STATE & DOM ELEMENTS
+        // ============================================
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let selectedSearchIndex = -1;
+
+        let drugsGrid = null;
+        let categoryTabs = null;
+        let searchInput = null;
+        let searchDropdown = null;
+        let clearSearchBtn = null;
+        let modalOverlay = null;
+        let emptyState = null;
+        let resultCount = null;
+        let searchIndicator = null;
+
+        function initDOMElements() {
+            drugsGrid = document.getElementById('drugsGrid');
+            categoryTabs = document.getElementById('categoryTabs');
+            searchInput = document.getElementById('searchInput');
+            searchDropdown = document.getElementById('searchDropdown');
+            clearSearchBtn = document.getElementById('clearSearchBtn');
+            modalOverlay = document.getElementById('modalOverlay');
+            emptyState = document.getElementById('emptyState');
+            resultCount = document.getElementById('resultCount');
+            searchIndicator = document.getElementById('searchIndicator');
+        }
+
+        function getCategories() {
+            return ['all', ...new Set(drugsData.map(d => d.category))];
+        }
+
+        function renderCategories() {
+            if (!categoryTabs) return;
+            
+            const categories = getCategories();
+            categoryTabs.innerHTML = categories.map(cat => `
+                <button class="tab-btn ${cat === activeCategory ? 'active' : ''}" data-category="${cat}">
+                    ${cat === 'all' ? 'All Products' : cat}
+                </button>
+            `).join('');
+
+            categoryTabs.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.dataset.category;
+                    renderCategories();
+                    renderDrugs();
+                });
+            });
+        }
+
+        // ============================================
+        // SEARCH FUNCTIONALITY
+        // ============================================
+        function getFilteredProducts(query) {
+            if (!query || query.trim() === '') return [];
+            const lowerQuery = query.toLowerCase().trim();
+            return drugsData.filter(drug => 
+                drug.name.toLowerCase().includes(lowerQuery) ||
+                drug.subtitle.toLowerCase().includes(lowerQuery) ||
+                drug.category.toLowerCase().includes(lowerQuery)
+            );
+        }
+
+        function highlightMatch(text, query) {
+            if (!query || !query.trim()) return text;
+            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            return text.replace(regex, '<span class="highlight-match">$1</span>');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderSearchDropdown(results, query) {
+            if (!searchDropdown) return;
+
+            if (results.length === 0 && query.trim() !== '') {
+                searchDropdown.innerHTML = `<div class="search-no-results">No products found for "${escapeHtml(query)}"</div>`;
+                searchDropdown.classList.add('active');
+                return;
+            }
+
+            if (results.length === 0) {
+                searchDropdown.classList.remove('active');
+                return;
+            }
+
+            searchDropdown.innerHTML = results.map((drug, index) => `
+                <div class="search-result-item ${index === selectedSearchIndex ? 'selected' : ''}" data-id="${drug.id}" data-index="${index}">
+                    <div class="search-result-icon" style="background: ${drug.color}15; border: 1px solid ${drug.color}30;">${drug.icon}</div>
+                    <div class="search-result-info">
+                        <h4>${highlightMatch(drug.name, query)}</h4>
+                        <p>${highlightMatch(drug.subtitle, query)}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            searchDropdown.classList.add('active');
+
+            searchDropdown.querySelectorAll('.search-result-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    openModal(parseInt(item.dataset.id));
+                    closeSearchDropdown();
+                    searchInput.value = drugsData.find(d => d.id === parseInt(item.dataset.id)).name;
+                    updateClearButton(true);
+                });
+
+                item.addEventListener('mouseenter', () => {
+                    selectedSearchIndex = parseInt(item.dataset.index);
+                    updateSearchSelection();
+                });
+            });
+        }
+
+        function updateSearchSelection() {
+            if (!searchDropdown) return;
+            searchDropdown.querySelectorAll('.search-result-item').forEach((item, index) => {
+                item.classList.toggle('selected', index === selectedSearchIndex);
+                if (index === selectedSearchIndex) item.scrollIntoView({ block: 'nearest' });
+            });
+        }
+
+        function closeSearchDropdown() {
+            if (searchDropdown) searchDropdown.classList.remove('active');
+            selectedSearchIndex = -1;
+        }
+
+        function updateClearButton(show) {
+            if (clearSearchBtn) clearSearchBtn.classList.toggle('visible', show);
+        }
+
+        function updateSearchIndicator(show) {
+            if (searchIndicator) searchIndicator.style.display = show ? 'inline-flex' : 'none';
+        }
+
+        // ============================================
+        // RENDER DRUGS GRID
+        // ============================================
+        function renderDrugs() {
+            if (!drugsGrid || !emptyState || !resultCount) return;
+
+            let filtered;
+            
+            // If searching, show only search results
+            if (searchQuery.trim() !== '') {
+                filtered = getFilteredProducts(searchQuery);
+                updateSearchIndicator(true);
+            } else {
+                // Otherwise filter by category
+                filtered = activeCategory === 'all' ? [...drugsData] : drugsData.filter(d => d.category === activeCategory);
+                updateSearchIndicator(false);
+            }
+
+            resultCount.innerHTML = `<strong>${filtered.length}</strong> product${filtered.length !== 1 ? 's' : ''} found`;
+
+            if (filtered.length === 0) {
+                drugsGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            drugsGrid.innerHTML = filtered.map((drug, index) => `
+                <article class="drug-card" style="transition-delay: ${index * 0.05}s;" data-id="${drug.id}">
+                    <div class="drug-card-header">
+                        <div class="drug-icon-wrapper" style="background: ${drug.color}12; border: 1px solid ${drug.color}25;">${drug.icon}</div>
+                        <div class="drug-info">
+                            <h3>${drug.name}</h3>
+                            <p class="drug-subtitle">${drug.subtitle}</p>
+                            <span class="drug-category-badge">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>
+                                ${drug.category}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="drug-card-body">
+                        <div class="info-section">
+                            <div class="info-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+                                Source
+                            </div>
+                            <p class="info-value">${drug.source}</p>
+                        </div>
+                        <div class="info-section">
+                            <div class="info-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                                Overview
+                            </div>
+                            <p class="info-value">${drug.details[0].content.substring(0, 140)}${drug.details[0].content.length > 140 ? '...' : ''}</p>
+                        </div>
+                    </div>
+                    <div class="drug-card-footer">
+                        <span style="color: var(--muted); font-size: 12px;">${drug.details.length} sections</span>
+                        <button class="view-btn" onclick="openModal(${drug.id})">
+                            View All Info
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            requestAnimationFrame(() => {
+                drugsGrid.querySelectorAll('.drug-card').forEach(card => card.classList.add('visible'));
+            });
+        }
+
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+        function openModal(id) {
+            const drug = drugsData.find(d => d.id === id);
+            if (!drug || !modalOverlay) return;
+
+            document.getElementById('modalIcon').innerHTML = `<span style="font-size: 38px;">${drug.icon}</span>`;
+            document.getElementById('modalIcon').style.background = `${drug.color}12`;
+            document.getElementById('modalIcon').style.border = `1px solid ${drug.color}25`;
+            document.getElementById('modalTitle').textContent = drug.name;
+            document.getElementById('modalSubtitle').textContent = `${drug.subtitle} | ${drug.category}`;
+
+            document.getElementById('modalDetails').innerHTML = drug.details.map(detail => `
+                <div class="detail-item">
+                    <div class="detail-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        ${detail.title}
+                    </div>
+                    <div class="detail-text">${detail.content}</div>
+                </div>
+            `).join('');
+
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            if (!modalOverlay) return;
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================
+        // STATS & ANIMATIONS
+        // ============================================
+        function updateStats() {
+            animateNumber(document.getElementById('totalDrugs'), drugsData.length);
+            animateNumber(document.getElementById('categoriesCount'), getCategories().length - 1);
+            animateNumber(document.getElementById('naturalSources'), new Set(drugsData.map(d => d.source.split('(')[0].trim())).size);
+            animateNumber(document.getElementById('activeCompounds'), drugsData.reduce((acc, d) => acc + d.details.length, 0));
+        }
+
+        function animateNumber(el, target) {
+            if (!el) return;
+            let current = 0;
+            const timer = setInterval(() => {
+                current += target / 30;
+                if (current >= target) { el.textContent = target; clearInterval(timer); }
+                else { el.textContent = Math.floor(current); }
+            }, 30);
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        function setupEventListeners() {
+            if (searchInput) {
+                searchInput.addEventListener('input', e => {
+                    searchQuery = e.target.value;
+                    selectedSearchIndex = -1;
+                    updateClearButton(searchQuery.trim() !== '');
+                    renderSearchDropdown(getFilteredProducts(searchQuery), searchQuery);
+                    renderDrugs();
+                });
+
+                searchInput.addEventListener('focus', () => {
+                    if (searchQuery.trim()) renderSearchDropdown(getFilteredProducts(searchQuery), searchQuery);
+                });
+
+                searchInput.addEventListener('keydown', e => {
+                    const results = getFilteredProducts(searchQuery);
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (results.length) selectedSearchIndex = Math.min(selectedSearchIndex + 1, results.length - 1);
+                        updateSearchSelection();
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectedSearchIndex = Math.max(selectedSearchIndex - 1, -1);
+                        updateSearchSelection();
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (selectedSearchIndex >= 0 && results[selectedSearchIndex]) {
+                            openModal(results[selectedSearchIndex].id);
+                            closeSearchDropdown();
+                            searchInput.value = results[selectedSearchIndex].name;
+                        }
+                    } else if (e.key === 'Escape') {
+                        closeSearchDropdown();
+                        searchInput.blur();
+                    }
+                });
+            }
+
+            if (clearSearchBtn) {
+                clearSearchBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchQuery = '';
+                    updateClearButton(false);
+                    closeSearchDropdown();
+                    renderDrugs();
+                    searchInput.focus();
+                });
+            }
+
+            document.addEventListener('click', e => {
+                const searchBox = document.getElementById('searchBox');
+                if (searchBox && !searchBox.contains(e.target)) closeSearchDropdown();
+            });
+
+            if (modalOverlay) modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            initDOMElements();
+            renderCategories();
+            renderDrugs();
+            updateStats();
+            setupEventListeners();
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+        else init();
+    </script>
+</body>
+</html>
